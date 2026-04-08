@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Центр обращений — РАУМ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+  :root {
+    --bg:#0d0f14;--surface:#13161e;--surface2:#1a1e29;--border:#222636;--border2:#2d3348;
+    --text:#e8eaf0;--text2:#8891a8;--text3:#4d5568;--accent:#4f8eff;
+    --green:#2dca72;--red:#ff5c5c;--yellow:#ffb830;
+    --tg:#29a4e0;--max:#ff5f1f;--avito:#00aaff;
+    --mono:'JetBrains Mono',monospace;--sans:'Manrope',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:100}
+  .logo{font-weight:800;font-size:16px}.logo span{color:var(--accent)}
+  .header-right{display:flex;align-items:center;gap:10px}
+  .live-badge{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px;background:rgba(45,202,114,.1);border:1px solid rgba(45,202,114,.2);font-size:11px;font-family:var(--mono);color:var(--green)}
+  .live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.8s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+  .btn-demo{background:var(--surface2);border:1px solid var(--border2);color:var(--text2);padding:6px 12px;border-radius:7px;font-size:11px;font-family:var(--mono);cursor:pointer;transition:all .15s}
+  .btn-demo:hover{background:var(--border2);color:var(--text)}
+  .stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-bottom:1px solid var(--border)}
+  .stat-card{background:var(--surface);padding:16px 24px}
+  .stat-label{font-size:10px;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+  .stat-value{font-size:28px;font-weight:800;font-family:var(--mono);line-height:1}
+  .stat-value.red{color:var(--red)}.stat-value.green{color:var(--green)}.stat-value.yellow{color:var(--yellow)}
+  .stat-sub{font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:2px}
+  .main{display:flex;flex:1;overflow:hidden;min-height:0}
+  .sidebar{width:215px;min-width:215px;border-right:1px solid var(--border);background:var(--surface);padding:16px 12px;display:flex;flex-direction:column;gap:20px;overflow-y:auto}
+  .sidebar::-webkit-scrollbar{width:3px}.sidebar::-webkit-scrollbar-thumb{background:var(--border2)}
+  .fg-label{font-size:10px;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+  .filter-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:7px 10px;background:transparent;border:none;border-radius:7px;color:var(--text2);font-size:13px;font-family:var(--sans);cursor:pointer;transition:all .13s;text-align:left;margin-bottom:2px}
+  .filter-btn:hover{background:var(--surface2);color:var(--text)}
+  .filter-btn.active{background:var(--surface2);color:var(--text);border-left:2px solid var(--accent);padding-left:8px}
+  .filter-btn .cnt{font-size:11px;font-family:var(--mono);background:var(--surface2);padding:2px 6px;border-radius:20px;color:var(--text3);border:1px solid var(--border2)}
+  .filter-btn.active .cnt{background:var(--accent);color:#fff;border-color:transparent}
+  .ch-pill{display:inline-flex;align-items:center;gap:5px;font-size:12px}
+  .ch-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+  .manager-list{display:flex;flex-direction:column;gap:3px}
+  .manager-btn{display:flex;align-items:center;gap:9px;width:100%;padding:7px 10px;background:transparent;border:none;border-radius:7px;cursor:pointer;transition:all .13s;text-align:left}
+  .manager-btn:hover{background:var(--surface2)}
+  .manager-btn.active{background:var(--surface2);border-left:2px solid var(--accent);padding-left:8px}
+  .mgr-av{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:#fff}
+  .mgr-info{flex:1;min-width:0}
+  .mgr-name{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mgr-count{font-size:10px;font-family:var(--mono);color:var(--text3)}
+  .mgr-badge{font-size:10px;font-family:var(--mono);background:rgba(255,92,92,.15);color:var(--red);padding:2px 5px;border-radius:4px;flex-shrink:0}
+  .dialog-panel{flex:1;overflow-y:auto}
+  .dialog-panel::-webkit-scrollbar{width:4px}.dialog-panel::-webkit-scrollbar-thumb{background:var(--border2)}
+  .panel-header{padding:12px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);position:sticky;top:0;z-index:10;gap:12px}
+  .panel-title{font-size:11px;font-weight:700;color:var(--text2);font-family:var(--mono);white-space:nowrap}
+  .search-wrap{position:relative;flex:1;max-width:280px}
+  .search-input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:6px 10px 6px 28px;color:var(--text);font-size:12px;font-family:var(--sans);outline:none;transition:border .15s}
+  .search-input:focus{border-color:var(--accent)}.search-input::placeholder{color:var(--text3)}
+  .search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:12px;pointer-events:none}
+  .date-group{padding:7px 20px;font-size:10px;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:1px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+  .date-group::before,.date-group::after{content:'';flex:1;height:1px;background:var(--border)}
+  .dialog-item{display:grid;grid-template-columns:44px 1fr auto;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;position:relative;animation:fadeIn .25s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+  .dialog-item:hover{background:var(--surface2)}
+  .dialog-item.unread{background:rgba(255,92,92,.03)}
+  .dialog-item.unread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red);border-radius:0 2px 2px 0}
+  .dialog-item.isnew::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);border-radius:0 2px 2px 0}
+  .avatar{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+  /* CHANNEL LABEL — prominent */
+  .ch-label{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-family:var(--mono);font-weight:700;padding:2px 8px;border-radius:5px;letter-spacing:.3px;white-space:nowrap}
+  .ch-label.telegram{background:rgba(41,164,224,.18);color:var(--tg)}
+  .ch-label.max{background:rgba(255,95,31,.18);color:var(--max)}
+  .ch-label.avito{background:rgba(0,170,255,.18);color:var(--avito)}
+  .dialog-body{min-width:0}
+  .dialog-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+  .dialog-name{font-weight:700;font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dialog-preview{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+  .dialog-preview.fresh{color:var(--text)}
+  .dialog-bottom{display:flex;align-items:center;gap:7px;margin-top:5px;flex-wrap:wrap}
+  .mgr-chip{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:var(--mono);color:var(--text3);background:var(--surface2);padding:2px 7px;border-radius:5px;border:1px solid var(--border2)}
+  .mgr-chip-dot{width:5px;height:5px;border-radius:50%}
+  /* WAIT TIMER */
+  .wait-timer{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:var(--mono);font-weight:700;padding:2px 7px;border-radius:5px;white-space:nowrap}
+  .wait-timer.ok{background:rgba(45,202,114,.1);color:var(--green)}
+  .wait-timer.low{background:rgba(255,184,48,.12);color:var(--yellow)}
+  .wait-timer.high{background:rgba(255,92,92,.12);color:var(--red)}
+  .dialog-meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+  .dialog-time{font-size:10px;font-family:var(--mono);color:var(--text3)}
+  .status-badge{font-size:10px;font-family:var(--mono);padding:2px 7px;border-radius:20px;font-weight:600;white-space:nowrap}
+  .status-badge.unanswered{background:rgba(255,92,92,.12);color:var(--red);border:1px solid rgba(255,92,92,.25)}
+  .status-badge.answered{background:rgba(45,202,114,.1);color:var(--green);border:1px solid rgba(45,202,114,.2)}
+  .status-badge.new{background:rgba(79,142,255,.12);color:var(--accent);border:1px solid rgba(79,142,255,.25)}
+  .unread-count{width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;font-size:9px;font-family:var(--mono);font-weight:700;display:flex;align-items:center;justify-content:center}
+  #toast-container{position:fixed;top:76px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px}
+  .toast{background:var(--surface2);border:1px solid var(--border2);border-left:3px solid var(--accent);border-radius:10px;padding:12px 16px;min-width:280px;max-width:340px;animation:toastIn .22s ease;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+  .toast.urgent{border-left-color:var(--red)}
+  @keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes toastOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(16px)}}
+  .toast-row1{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .toast-name{font-size:13px;font-weight:700;color:var(--text)}
+  .toast-text{font-size:12px;color:var(--text2);line-height:1.4}
+  .toast-foot{font-size:10px;font-family:var(--mono);color:var(--text3);margin-top:5px}
+  .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 40px;color:var(--text3);gap:10px}
+  .empty-icon{font-size:42px}.empty-text{font-size:13px;font-family:var(--mono)}
+  @media(max-width:768px){.sidebar{display:none}.stats-bar{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<header>
+  <div class="logo">РАУМ <span>·</span> Обращения</div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot"></div>webhook live</div>
+    <button class="btn-demo" onclick="simulateNew()">+ демо сообщение</button>
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat-card"><div class="stat-label">Всего сегодня</div><div class="stat-value" id="s-total">0</div><div class="stat-sub">обращений</div></div>
+  <div class="stat-card"><div class="stat-label">Не отвечено</div><div class="stat-value red" id="s-un">0</div><div class="stat-sub">ждут ответа</div></div>
+  <div class="stat-card"><div class="stat-label">Отвечено</div><div class="stat-value green" id="s-ans">0</div><div class="stat-sub">закрытых</div></div>
+  <div class="stat-card"><div class="stat-label">Макс. ожидание</div><div class="stat-value yellow" id="s-maxw">—</div><div class="stat-sub">самое долгое</div></div>
+</div>
+
+<div class="main">
+  <aside class="sidebar">
+    <div>
+      <div class="fg-label">Статус</div>
+      <button class="filter-btn active" onclick="sf('status','all',this)">Все <span class="cnt" id="b-all">0</span></button>
+      <button class="filter-btn" onclick="sf('status','unanswered',this)">Не отвечено <span class="cnt" id="b-un">0</span></button>
+      <button class="filter-btn" onclick="sf('status','new',this)">Новые <span class="cnt" id="b-new">0</span></button>
+      <button class="filter-btn" onclick="sf('status','answered',this)">Отвечено <span class="cnt" id="b-ans">0</span></button>
+    </div>
+    <div>
+      <div class="fg-label">Канал</div>
+      <button class="filter-btn" onclick="sf('channel','all',this)">Все каналы <span class="cnt" id="b-ch-all">0</span></button>
+      <button class="filter-btn" onclick="sf('channel','telegram',this)"><span class="ch-pill"><span class="ch-dot" style="background:var(--tg)"></span>Telegram</span><span class="cnt" id="b-tg">0</span></button>
+      <button class="filter-btn" onclick="sf('channel','max',this)"><span class="ch-pill"><span class="ch-dot" style="background:var(--max)"></span>MAX</span><span class="cnt" id="b-max">0</span></button>
+      <button class="filter-btn" onclick="sf('channel','avito',this)"><span class="ch-pill"><span class="ch-dot" style="background:var(--avito)"></span>Авито</span><span class="cnt" id="b-avito">0</span></button>
+    </div>
+    <div>
+      <div class="fg-label">Ответственный</div>
+      <div class="manager-list" id="mgr-list"></div>
+    </div>
+  </aside>
+
+  <div class="dialog-panel">
+    <div class="panel-header">
+      <span class="panel-title" id="panel-title">ВСЕ ОБРАЩЕНИЯ</span>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="search" placeholder="Поиск по имени или сообщению…" oninput="render()">
+      </div>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+const MANAGERS=[
+  {id:'all', name:'Все менеджеры', color:'#555'},
+  {id:'m1',  name:'Данил',         color:'#2dca72'},
+  {id:'m2',  name:'Алёна',         color:'#a855f7'},
+  {id:'m3',  name:'Игорь',         color:'#ffb830'},
+];
+const CH={
+  telegram:{label:'Telegram', cls:'telegram'},
+  max:     {label:'MAX',      cls:'max'},
+  avito:   {label:'Авито',    cls:'avito'},
+};
+const NAMES=['Алексей К.','Мария С.','Дмитрий П.','Анна Л.','Сергей В.','Наталья Б.','Иван М.','Ольга Т.','Павел Н.','Елена Ж.','Андрей Ф.','Светлана К.','Роман Д.','Юлия А.'];
+const MIN=['Здравствуйте! Есть бамбуковые панели?','Добрый день! Цена на рейки для стен?','Можно расчёт под размеры?','Сколько стоит под ключ?','Доставка по Кемерово?','Алюминиевые профили — какие есть?','Что посоветуете для гостиной?','Монтаж входит в стоимость?','Можно приехать посмотреть образцы?','Есть рассрочка?'];
+const MOUT=['Добрый день! Пришлите размеры','Здравствуйте! Отправляю прайс','Конечно, укажите параметры','Доставка бесплатно от 3м²'];
+
+let dialogs=[], filters={status:'all',channel:'all',manager:'all'}, idC=100;
+
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function rndCh(){return rnd(['telegram','max','avito'])}
+function rndMgr(){return rnd(['m1','m2','m3'])}
+function avatarColor(n){const c=['#4f8eff','#29a4e0','#ff5f1f','#2dca72','#ffb830','#a855f7','#ec4899'];let h=0;for(let x of n)h=h*31+x.charCodeAt(0);return c[Math.abs(h)%c.length]}
+function initials(n){return n.split(' ').map(p=>p[0]).join('').slice(0,2)}
+function fmtWait(m){if(m<1)return '<1м';if(m<60)return m+'м';const h=Math.floor(m/60),r=m%60;return r?h+'ч '+r+'м':h+'ч'}
+function fmtTime(m){if(m<1)return 'сейчас';if(m<60)return m+'м назад';const h=Math.floor(m/60),r=m%60;return r?h+'ч '+r+'м':h+'ч назад'}
+function waitCls(m){return m<15?'ok':m<60?'low':'high'}
+
+function gen(){
+  const cfg=[
+    {s:'unanswered',ch:'telegram',w:3},  {s:'unanswered',ch:'avito',w:47},
+    {s:'new',       ch:'max',    w:1},   {s:'unanswered',ch:'telegram',w:88},
+    {s:'answered',  ch:'avito',  w:0},   {s:'unanswered',ch:'max',    w:22},
+    {s:'new',       ch:'telegram',w:5},  {s:'answered',  ch:'telegram',w:0},
+    {s:'unanswered',ch:'avito',  w:135}, {s:'answered',  ch:'max',    w:0},
+    {s:'new',       ch:'avito',  w:8},   {s:'answered',  ch:'telegram',w:0},
+  ];
+  const times=[1,2,4,7,10,14,20,30,45,60,80,110];
+  dialogs=cfg.map((c,i)=>({
+    id:i+1,name:NAMES[i%NAMES.length],channel:c.ch,status:c.s,
+    message:c.s==='answered'?rnd(MOUT):rnd(MIN),
+    direction:c.s==='answered'?'out':'in',
+    time:times[i],wait:c.w,manager:rndMgr(),
+    unread:c.s==='unanswered'?Math.floor(Math.random()*3)+1:0,
+  }));
+  updateAll();
+}
+
+function updateAll(){updateStats();updateBadges();updateMgrs();render()}
+
+function updateStats(){
+  const un=dialogs.filter(d=>d.status==='unanswered');
+  document.getElementById('s-total').textContent=dialogs.length;
+  document.getElementById('s-un').textContent=un.length;
+  document.getElementById('s-ans').textContent=dialogs.filter(d=>d.status==='answered').length;
+  document.getElementById('s-maxw').textContent=un.length?fmtWait(Math.max(...un.map(d=>d.wait))):'—';
+}
+
+function updateBadges(){
+  const a=dialogs;
+  document.getElementById('b-all').textContent=a.length;
+  document.getElementById('b-un').textContent=a.filter(d=>d.status==='unanswered').length;
+  document.getElementById('b-new').textContent=a.filter(d=>d.status==='new').length;
+  document.getElementById('b-ans').textContent=a.filter(d=>d.status==='answered').length;
+  document.getElementById('b-ch-all').textContent=a.length;
+  document.getElementById('b-tg').textContent=a.filter(d=>d.channel==='telegram').length;
+  document.getElementById('b-max').textContent=a.filter(d=>d.channel==='max').length;
+  document.getElementById('b-avito').textContent=a.filter(d=>d.channel==='avito').length;
+}
+
+function updateMgrs(){
+  document.getElementById('mgr-list').innerHTML=MANAGERS.map(m=>{
+    const cnt=m.id==='all'?dialogs.length:dialogs.filter(d=>d.manager===m.id).length;
+    const unr=m.id==='all'?dialogs.filter(d=>d.status==='unanswered').length:dialogs.filter(d=>d.manager===m.id&&d.status==='unanswered').length;
+    const act=filters.manager===m.id?'active':'';
+    const av=m.id==='all'?`<div class="mgr-av" style="background:#2a2d3a;font-size:10px;color:var(--text3)">все</div>`:`<div class="mgr-av" style="background:${m.color}">${m.name[0]}</div>`;
+    return `<button class="manager-btn ${act}" onclick="sf('manager','${m.id}',this)">
+      ${av}
+      <div class="mgr-info"><div class="mgr-name">${m.name}</div><div class="mgr-count">${cnt} обращений</div></div>
+      ${unr>0?`<span class="mgr-badge">${unr}</span>`:''}
+    </button>`;
+  }).join('');
+}
+
+function getFiltered(){
+  const q=document.getElementById('search').value.toLowerCase();
+  return dialogs.filter(d=>{
+    if(filters.status !=='all'&&d.status !==filters.status) return false;
+    if(filters.channel!=='all'&&d.channel!==filters.channel)return false;
+    if(filters.manager!=='all'&&d.manager!==filters.manager)return false;
+    if(q&&!d.name.toLowerCase().includes(q)&&!d.message.toLowerCase().includes(q))return false;
+    return true;
+  });
+}
+
+function renderItem(d){
+  const ch=CH[d.channel],mgr=MANAGERS.find(m=>m.id===d.manager);
+  const ac=avatarColor(d.name);
+  const cls=d.status==='unanswered'?'dialog-item unread':d.status==='new'?'dialog-item isnew':'dialog-item';
+  const prevCls=d.status!=='answered'?'dialog-preview fresh':'dialog-preview';
+  const dirPfx=d.direction==='out'?'↗ ':'';
+  const sb=d.status==='unanswered'?'<span class="status-badge unanswered">не отвечено</span>':d.status==='new'?'<span class="status-badge new">новое</span>':'<span class="status-badge answered">отвечено</span>';
+  const ub=d.unread>0?`<div class="unread-count">${d.unread}</div>`:'';
+  let wb='';
+  if(d.status==='unanswered'&&d.wait>0) wb=`<span class="wait-timer ${waitCls(d.wait)}">⏱ висит ${fmtWait(d.wait)}</span>`;
+  else if(d.status==='new') wb=`<span class="wait-timer ok">⏱ только что</span>`;
+  const mc=mgr&&mgr.id!=='all'?`<span class="mgr-chip"><span class="mgr-chip-dot" style="background:${mgr.color}"></span>${mgr.name}</span>`:'';
+  return `<div class="${cls}" onclick="markAnswered(${d.id})">
+    <div class="avatar" style="background:${ac}22;color:${ac}">${initials(d.name)}</div>
+    <div class="dialog-body">
+      <div class="dialog-top">
+        <span class="dialog-name">${d.name}</span>
+        <span class="ch-label ${ch.cls}">${ch.label}</span>
+      </div>
+      <div class="${prevCls}">${dirPfx}${d.message}</div>
+      <div class="dialog-bottom">${mc}${wb}</div>
+    </div>
+    <div class="dialog-meta">
+      <span class="dialog-time">${fmtTime(d.time)}</span>
+      ${sb}${ub}
+    </div>
+  </div>`;
+}
+
+function render(){
+  const el=document.getElementById('list');
+  const items=getFiltered();
+  if(!items.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">нет обращений</div></div>';return}
+  const t=items.filter(d=>d.time<480),o=items.filter(d=>d.time>=480);
+  let h='';
+  if(t.length) h+=`<div class="date-group">сегодня</div>`+t.map(renderItem).join('');
+  if(o.length) h+=`<div class="date-group">ранее</div>`+o.map(renderItem).join('');
+  el.innerHTML=h;
+}
+
+function sf(type,value,btn){
+  filters[type]=value;
+  if(type==='manager'){
+    document.querySelectorAll('.manager-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const m=MANAGERS.find(x=>x.id===value);
+    document.getElementById('panel-title').textContent=value==='all'?'ВСЕ ОБРАЩЕНИЯ':m.name.toUpperCase();
+  } else {
+    btn.closest('div').querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const labels={all:'ВСЕ ОБРАЩЕНИЯ',unanswered:'НЕ ОТВЕЧЕНО',new:'НОВЫЕ',answered:'ОТВЕЧЕНО',telegram:'TELEGRAM',max:'MAX',avito:'АВИТО'};
+    document.getElementById('panel-title').textContent=labels[value]||'ОБРАЩЕНИЯ';
+  }
+  render();
+}
+
+function markAnswered(id){
+  const d=dialogs.find(x=>x.id===id);
+  if(!d||d.status==='answered')return;
+  d.status='answered';d.unread=0;d.direction='out';d.wait=0;d.message=rnd(MOUT);
+  updateAll();
+}
+
+function showToast(d){
+  const ch=CH[d.channel];
+  const c=document.getElementById('toast-container');
+  const el=document.createElement('div');
+  el.className=`toast ${d.status==='unanswered'?'urgent':''}`;
+  el.innerHTML=`<div class="toast-row1"><span class="ch-label ${ch.cls}" style="position:static">${ch.label}</span><span class="toast-name">${d.name}</span></div><div class="toast-text">${d.message}</div><div class="toast-foot">только что</div>`;
+  c.appendChild(el);
+  setTimeout(()=>{el.style.animation='toastOut .22s ease forwards';setTimeout(()=>el.remove(),220)},4500);
+}
+
+function simulateNew(){
+  const channel=rndCh(),status=Math.random()<.6?'unanswered':'new';
+  const d={id:++idC,name:rnd(NAMES),channel,status,message:rnd(MIN),direction:'in',time:0,wait:0,manager:rndMgr(),unread:1};
+  dialogs.unshift(d);updateAll();showToast(d);
+}
+
+setInterval(()=>{dialogs.forEach(d=>{d.time++;if(d.status==='unanswered')d.wait++});updateAll()},60000);
+
+gen();
+</script>
+</body>
+</html>
